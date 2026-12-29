@@ -11,6 +11,14 @@ const MODULE_PACK_COLLECTION = `${MODULE_ID}.${MODULE_PACK_NAME}`;
 // Systems auf dieses Glossar umgebogen -- aber nur, wenn es installiert und geladen ist.
 const GLOSSARY_PACK = "dnd-players-handbook-deutsch.playerhandbuch-deutsch";
 const GLOSSARY_JOURNAL_ID = "mFRNYJCXrMxqgnkv";
+
+// Verweise auf das englische Spielerhandbuch führen ohne dieses Modul ins Leere. Dann zeigen sie
+// auf den gleichen Eintrag im SRD des Systems. Ab dnd5e 5.2 leitet das System selbst um, für 5.0
+// und 5.1 bleibt es unsere Aufgabe.
+const PHB_MODULE_ID = "dnd-players-handbook";
+// Nur echte Inhaltsverweise. data-uuid tragen auch Listenzeilen, Knöpfe und Kontrollkästchen
+// anderer Module, und die speichern diesen Wert (Issue #8: Zauber doppelt in Spell Book).
+const LEGACY_LINK_SELECTOR = "a.content-link[data-uuid], a.entity-link[data-uuid]";
 const LEGACY_UUID_PREFIX_MAP = new Map([
   ["Compendium.dnd-players-handbook.content.", "Compendium.dnd5e.content24."],
   ["Compendium.dnd-players-handbook.equipment.", "Compendium.dnd5e.equipment24."],
@@ -211,6 +219,8 @@ function normalizeLabel(value) {
 
 function remapLegacyUuid(uuid) {
   const value = String(uuid ?? "");
+  // Ist das Spielerhandbuch aktiv, gibt es das Ziel wirklich; dann bleibt der Verweis, wie er ist.
+  if (game.modules?.get(PHB_MODULE_ID)?.active) return value;
   for (const [legacyPrefix, modernPrefix] of LEGACY_UUID_PREFIX_MAP.entries()) {
     if (value.startsWith(legacyPrefix)) return `${modernPrefix}${value.slice(legacyPrefix.length)}`;
   }
@@ -277,7 +287,7 @@ function normalizeLegacyUuidsInElement(rootElement) {
 
   let changed = 0;
   for (const root of roots) {
-    for (const link of root.querySelectorAll("a.content-link[data-uuid], a.entity-link[data-uuid], [data-uuid]")) {
+    for (const link of root.querySelectorAll(LEGACY_LINK_SELECTOR)) {
       const original = link.dataset?.uuid;
       if (!original) continue;
       const mapped = remapLegacyUuid(original);
@@ -552,9 +562,10 @@ function installLegacyUuidBridge() {
   document.addEventListener(
     "click",
     event => {
-      const link = event.target?.closest?.("a.content-link[data-uuid], a.entity-link[data-uuid], [data-uuid]");
+      const link = event.target?.closest?.(LEGACY_LINK_SELECTOR);
       if (!link?.dataset?.uuid) return;
-      link.dataset.uuid = remapLegacyUuid(link.dataset.uuid);
+      const mapped = remapLegacyUuid(link.dataset.uuid);
+      if (mapped !== link.dataset.uuid) link.dataset.uuid = mapped;
     },
     true
   );

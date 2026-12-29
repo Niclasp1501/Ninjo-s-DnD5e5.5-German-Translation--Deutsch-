@@ -3,6 +3,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed - Verweise auf das Player's Handbook
+
+- Ist das englische Modul *Player's Handbook* aktiv, bleiben Verweise darauf unverändert. Bisher
+  wurden sie auch dann auf das SRD umgebogen. Ohne das Modul führen sie weiter ins SRD. Danke an
+  vellip für den Hinweis samt Lösung (#8).
+- Umgeleitet werden nur noch echte Verweise im Text, keine Kontrollkästchen, Knöpfe und
+  Listenzeilen anderer Module. In **Spell Book** standen dadurch nach dem Speichern Zauber doppelt
+  auf dem Bogen, und Zauber außerhalb des SRD wurden falsch gezählt.
+
 ## [14.2611.3] - 2026-11-28
 
 ### Changed - Talente, Gegenstände und Monster wie im SRD 5.2.1
