@@ -14,6 +14,34 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Alle Tags, für die Abstandsprüfung im nächsten Schritt.
+          fetch-depth: 0
+
+      # Foundry sperrt den Release-Token, wenn ein Paket zu viele Versionen in kurzer Zeit
+      # veröffentlicht (so geschehen bei FANG am 04.12.2026). Deshalb Abbruch, bevor etwas
+      # erscheint: weniger als 24 Stunden Abstand oder drittes Release in sieben Tagen.
+      # Für einen echten Notfall die Repository-Variable ALLOW_FAST_RELEASE auf "true"
+      # setzen und danach wieder entfernen.
+      - name: Check release spacing
+        if: ${{ vars.ALLOW_FAST_RELEASE != 'true' }}
+        run: |
+          now=$(date +%s)
+          last=0; recent=0
+          while read -r tag ts; do
+            [ "$tag" = "$GITHUB_REF_NAME" ] && continue
+            if [ "$ts" -gt "$last" ]; then last=$ts; fi
+            if [ $((now - ts)) -lt 604800 ]; then recent=$((recent + 1)); fi
+          done < <(git for-each-ref 'refs/tags/v*' --format='%(refname:short) %(creatordate:unix)')
+          if [ $((now - last)) -lt 86400 ]; then
+            echo "::error::Das letzte Release ist keine 24 Stunden alt. Änderungen bündeln."
+            exit 1
+          fi
+          if [ "$recent" -ge 2 ]; then
+            echo "::error::In den letzten sieben Tagen gab es schon $recent Releases. Warten oder bündeln."
+            exit 1
+          fi
+          echo "Letztes Release vor $(( (now - last) / 86400 )) Tagen, $recent in den letzten sieben Tagen."
 
       - name: Read module metadata
         id: version
