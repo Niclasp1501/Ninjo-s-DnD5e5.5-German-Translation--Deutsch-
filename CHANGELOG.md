@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [14.2612.1] - 2026-12-30
 
 ### Fixed - Verweise auf das Player's Handbook
 
@@ -12,7 +12,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   vellip für den Hinweis samt Lösung (#8).
 - Umgeleitet werden nur noch echte Verweise im Text, keine Kontrollkästchen, Knöpfe und
   Listenzeilen anderer Module. In **Spell Book** standen dadurch nach dem Speichern Zauber doppelt
-  auf dem Bogen, und Zauber außerhalb des SRD wurden falsch gezählt.
+  auf dem Bogen, und Zauber außerhalb des SRD wurden falsch gezählt. Bereits doppelte Zauber
+  müssen einmal von Hand gelöscht werden.
+
+### Changed
+
+- Getestet mit dnd5e 6.1.1 und Babele 2.9.1.
+- Der Hinweis auf Patreon im Willkommensfenster und in der README nennt jetzt die Premium-Module.
+
+### Bekannt
+
+- Babele 2.9.1 bricht beim ersten Laden mancher Zauber aus dem *Player's Handbook* ab, sobald
+  Spell Book offen war. Speichern tut dann nichts; erneutes Klicken hilft. Das liegt an Babele,
+  nicht an diesem Modul.
 
 ## [14.2611.3] - 2026-11-28
 
